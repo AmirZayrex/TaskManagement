@@ -22,5 +22,9 @@ class UserRepository:
         stmt = select(User)
         users = cast(List[User], self.session.scalars(stmt).all())
         return users
+
+    def get_user_by_role(self):
+        ...
+
 # TODO Add Change role (fqt baraye admin show beshe) (Ba estafade az method set_current_user az home_Frame)
 # TODO Add Change status
