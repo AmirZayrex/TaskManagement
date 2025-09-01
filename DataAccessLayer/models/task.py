@@ -1,15 +1,16 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Enum, Integer, ForeignKey
+from sqlalchemy import String, Enum, Integer, ForeignKey, Text
 from CommonLayer.models.base import Base
 from CommonLayer.enums.task_status import TaskStatus
 from CommonLayer.enums.task_priority import TaskPriority
+
 
 class Task(Base):
     __tablename__ = "tasks"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     title: Mapped[str] = mapped_column(String(100), nullable=False)
-    description: Mapped[str] = mapped_column(String(255), nullable=True)
+    description: Mapped[str] = mapped_column(Text, nullable=True)
     status: Mapped[TaskStatus] = mapped_column(Enum(TaskStatus), default=TaskStatus.TODO, nullable=False)
     priority: Mapped[TaskPriority] = mapped_column(Enum(TaskPriority), default=TaskPriority.MEDIUM, nullable=False)
 
@@ -18,4 +19,3 @@ class Task(Base):
 
     def __repr__(self) -> str:
         return f"<Task(title={self.title}, status={self.status.value}, priority={self.priority.value})>"
- # Hello word
