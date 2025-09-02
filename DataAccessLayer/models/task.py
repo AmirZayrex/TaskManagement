@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Enum, Integer, ForeignKey, Text
-from CommonLayer.models.base import Base
+from .base import Base
 from CommonLayer.enums.task_status import TaskStatus
 from CommonLayer.enums.task_priority import TaskPriority
 

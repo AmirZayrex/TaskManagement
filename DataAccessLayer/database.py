@@ -1,15 +1,19 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from CommonLayer.models.base import Base
+from DataAccessLayer.models.base import Base
 
+# مسیر دیتابیس SQLite (می‌تونی بعداً PostgreSQL یا MySQL بذاری)
 DATABASE_URL = "sqlite:///task_management.db"
 
-engine = create_engine(DATABASE_URL, echo=True)  # echo=True برای لاگ SQL
+# Engine اصلی
+engine = create_engine(DATABASE_URL, echo=True, future=True)
 
-SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+# SessionLocal برای هر transaction
+SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, future=True)
 
+# تابع ساخت همه جداول
 def init_db():
-    # import داخل متد برای جلوگیری از circle import
     from DataAccessLayer.models.user import User
     from DataAccessLayer.models.task import Task
+    from DataAccessLayer.models.performance_log import PerformanceLog
     Base.metadata.create_all(bind=engine)

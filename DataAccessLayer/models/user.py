@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Enum, Integer
-from CommonLayer.models.base import Base
+from .base import Base
 from CommonLayer.enums.user_role import UserRole
 
 
