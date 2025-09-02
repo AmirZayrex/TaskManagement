@@ -4,6 +4,8 @@ from CommonLayer.enums.task_status import TaskStatus
 from DataAccessLayer.models.task import Task
 from CommonLayer.decorators.performance_logger import performance_logger
 from CommonLayer.decorators.enforce_types import enforce_types
+from CommonLayer.mappers.task_mapper import TaskMapper
+from typing import List
 import logging
 
 logger = logging.getLogger(__name__)
@@ -17,8 +19,9 @@ class TaskService:
     def add_task(self, task: Task) -> Response:
         try:
             created_task = self._task_repo.add(task)
+            task_dto = TaskMapper.to_dto(created_task)
             logger.info(f"[TaskService] Task added successfully, task_id={created_task.id}")
-            return Response(success=True, message="Task added successfully.", data=created_task)
+            return Response(success=True, message="Task added successfully.", data=task_dto)
         except Exception as e:
             logger.error(f"[TaskService] Add task error: {e}")
             return Response(success=False, message="An error occurred while adding the task.")
@@ -29,8 +32,9 @@ class TaskService:
         try:
             task = self._task_repo.get_by_id(task_id)
             if task:
+                task_dto = TaskMapper.to_dto(task)
                 logger.info(f"[TaskService] Task retrieved successfully, task_id={task_id}")
-                return Response(success=True, message="Task retrieved successfully.", data=task)
+                return Response(success=True, message="Task retrieved successfully.", data=task_dto)
 
             logger.warning(f"[TaskService] Task not found, task_id={task_id}")
             return Response(success=False, message="Task not found.")
@@ -43,9 +47,10 @@ class TaskService:
     def get_task_by_user_id(self, user_id: int) -> Response:
         try:
             tasks = self._task_repo.get_by_user_id(user_id)
-            if tasks and len(tasks) > 0:
-                logger.info(f"[TaskService] Retrieved {len(tasks)} tasks for user_id={user_id}")
-                return Response(success=True, message=f"{len(tasks)} tasks retrieved.", data=tasks)
+            if tasks:
+                task_dtos: List = [TaskMapper.to_dto(t) for t in tasks]
+                logger.info(f"[TaskService] Retrieved {len(task_dtos)} tasks for user_id={user_id}")
+                return Response(success=True, message=f"{len(task_dtos)} tasks retrieved.", data=task_dtos)
 
             logger.warning(f"[TaskService] No tasks found for user_id={user_id}")
             return Response(success=False, message="No tasks found for the specified user.")
@@ -58,9 +63,10 @@ class TaskService:
     def get_task_by_status(self, status: TaskStatus) -> Response:
         try:
             tasks = self._task_repo.get_by_status(status)
-            if tasks and len(tasks) > 0:
-                logger.info(f"[TaskService] Retrieved {len(tasks)} tasks with status={status}")
-                return Response(success=True, message="Tasks retrieved successfully.", data=tasks)
+            if tasks:
+                task_dtos: List = [TaskMapper.to_dto(t) for t in tasks]
+                logger.info(f"[TaskService] Retrieved {len(task_dtos)} tasks with status={status}")
+                return Response(success=True, message="Tasks retrieved successfully.", data=task_dtos)
 
             logger.warning(f"[TaskService] No tasks found with status={status}")
             return Response(success=False, message="No tasks found with the specified status.")

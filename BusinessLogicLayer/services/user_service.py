@@ -1,5 +1,6 @@
 from CommonLayer.models.response import Response
 from DataAccessLayer.repositories.user_repository import UserRepository
+from CommonLayer.mappers.user_mapper import UserMapper
 from CommonLayer.decorators.performance_logger import performance_logger
 from CommonLayer.decorators.enforce_types import enforce_types
 import logging
@@ -27,8 +28,9 @@ class UserService:
                 logger.warning(f"[UserService] Invalid password, username={username}")
                 return Response(success=False, message="Invalid password.")
 
+            user_dto = UserMapper.to_dto(user)
             logger.info(f"[UserService] Login successful, username={username}")
-            return Response(success=True, message="Login successful.", data=user)
+            return Response(success=True, message="Login successful.", data=user_dto)
 
         except Exception as e:
             logger.error(f"[UserService] Login error: {e}")
@@ -43,8 +45,9 @@ class UserService:
                 logger.warning(f"[UserService] User not found, username={username}")
                 return Response(success=False, message="User not found.")
 
+            user_dto = UserMapper.to_dto(user)
             logger.info(f"[UserService] User retrieved successfully, username={username}")
-            return Response(success=True, message="User retrieved successfully.", data=user)
+            return Response(success=True, message="User retrieved successfully.", data=user_dto)
 
         except Exception as e:
             logger.error(f"[UserService] get_user_by_username error: {e}")
@@ -59,8 +62,9 @@ class UserService:
                 logger.warning(f"[UserService] User not found, user_id={user_id}")
                 return Response(success=False, message="User not found.")
 
+            user_dto = UserMapper.to_dto(user)
             logger.info(f"[UserService] User retrieved successfully, user_id={user_id}")
-            return Response(success=True, message="User retrieved successfully.", data=user)
+            return Response(success=True, message="User retrieved successfully.", data=user_dto)
 
         except Exception as e:
             logger.error(f"[UserService] get_user_by_id error: {e}")
@@ -72,8 +76,9 @@ class UserService:
         try:
             users = self.repo.get_all_default_users()
             if users and len(users) > 0:
-                logger.info(f"[UserService] Retrieved {len(users)} default users.")
-                return Response(success=True, message="Default users retrieved successfully.", data=users)
+                user_dtos = UserMapper.to_dto_list(users)
+                logger.info(f"[UserService] Retrieved {len(user_dtos)} default users.")
+                return Response(success=True, message="Default users retrieved successfully.", data=user_dtos)
 
             logger.warning("[UserService] No default users found.")
             return Response(success=False, message="No default users found.")
