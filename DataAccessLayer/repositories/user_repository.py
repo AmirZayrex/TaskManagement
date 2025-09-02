@@ -1,7 +1,7 @@
 from typing import Optional, List
 
 from sqlalchemy.orm import Session
-from DataAccessLayer.repositories.base_repository import Base
+from DataAccessLayer.repositories.base_repository import BaseRepository
 from CommonLayer.enums.user_role import UserRole
 from DataAccessLayer.models.user import User
 

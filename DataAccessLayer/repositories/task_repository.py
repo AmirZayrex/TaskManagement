@@ -1,38 +1,26 @@
-from typing import Optional, List, cast
-from sqlalchemy.orm import Session
+from typing import Optional, List
+from DataAccessLayer.repositories.base_repository import BaseRepository
 from DataAccessLayer.models.task import Task
-from sqlalchemy import select
 from CommonLayer.enums.task_status import TaskStatus
+from CommonLayer.enums.task_priority import TaskPriority
+from sqlalchemy.orm import Session
 
-
-class TaskRepository:
+class TaskRepository(BaseRepository[Task]):
     def __init__(self, session: Session):
         self.session = session
+        super().__init__(session, Task)
 
-    def add_task(self, task: Task) -> Optional[Task]:
-        self.session.add(task)
-        self.session.commit()
-        self.session.refresh(task)
-        return task
+    def get_by_id(self, task_id: int) -> Optional[Task]:
+        return self.first_where(Task.id == task_id)
 
-    def get_task_by_task_id(self, task_id: int) -> Optional[Task]:
-        return self.session.get(Task, task_id)
+    def get_by_user_id(self, user_id: int) -> List[Task]:
+        return self.list_by_filter(user_id=user_id)
 
-    def get_task_by_user_id(self, user_id: int) -> List[Task]:
-        stmt = select(Task).where(Task.user_id == user_id)
-        tasks = self.session.scalars(stmt).all()
-        return cast(List[Task], tasks)
+    def get_by_status(self, task_status: TaskStatus) -> List[Task]:
+        return self.list_by_filter(task_status=task_status)
 
-    def get_all_tasks(self) -> List[Task]:
-        stmt = select(Task)
-        tasks = cast(List[Task], self.session.scalars(stmt).all())
-        return tasks
+    def get_by_priority(self, task_priority: TaskPriority) -> List[Task]:
+        return self.list_by_filter(task_priority=task_priority)
 
-    def delete_task(self, task: Task) -> None:
-        self.session.delete(task)
-        self.session.commit()
-
-    def get_task_by_status(self, status: TaskStatus) -> List[Task]:
-        stmt = select(Task).where(Task.status == status)
-        tasks = list(self.session.scalars(stmt).all())
-        return tasks
+    def get_all(self) -> List[Task]:
+        return self.list_by_filter()
