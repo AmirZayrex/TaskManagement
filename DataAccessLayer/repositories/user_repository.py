@@ -1,30 +1,23 @@
-from typing import Optional, List, cast
-from sqlalchemy import select
+from typing import Optional, List
+
 from sqlalchemy.orm import Session
+from DataAccessLayer.repositories.base_repository import Base
+from CommonLayer.enums.user_role import UserRole
 from DataAccessLayer.models.user import User
-class UserRepository:
+
+class UserRepository(BaseRepository[User]):
     def __init__(self, session: Session):
         self.session = session
+        super().__init__(session, User)
 
-    def add_user(self, user: User) -> Optional[User]:
-        self.session.add(user)
-        self.session.commit()
-        self.session.refresh(user)
-        return user
+    def get_by_id(self, user_id: int) -> Optional[User]:
+        return self.first_where(User.id == user_id)
 
-    def get_user_by_id(self, user_id:int) -> Optional[User]:
-        return self.session.get(User, user_id)
+    def get_by_username(self, username: str) -> Optional[User]:
+        return self.first_by_filter(username=username)
 
-    def get_user_by_username(self, username: str) -> Optional[User]:
-        return self.session.query(User).filter_by(username=username).first()
+    def get_by_role(self, role: UserRole) -> List[User]:
+        return self.list_by_filter(role=role)
 
-    def get_all_users(self) -> List[User]:
-        stmt = select(User)
-        users = cast(List[User], self.session.scalars(stmt).all())
-        return users
-
-    def get_user_by_role(self):
-        ...
-
-# TODO Add Change role (fqt baraye admin show beshe) (Ba estafade az method set_current_user az home_Frame)
-# TODO Add Change status
+    def get_all(self) -> List[User]:
+        return self.list_by_filter()
