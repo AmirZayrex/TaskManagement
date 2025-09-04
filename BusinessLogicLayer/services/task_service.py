@@ -5,6 +5,7 @@ from DataAccessLayer.models.task import Task
 from CommonLayer.decorators.performance_logger import performance_logger
 from CommonLayer.decorators.enforce_types import enforce_types
 from CommonLayer.mappers.task_mapper import TaskMapper
+from CommonLayer.enums.user_role import UserRole
 from typing import List
 import logging
 
@@ -16,8 +17,11 @@ class TaskService:
 
     @performance_logger
     @enforce_types
-    def add_task(self, task: Task) -> Response:
+    def add_task(self, task: Task, current_user) -> Response:
         try:
+            if current_user.role != UserRole:
+                return Response(success=False, message="Only managers can and tasks for users.")
+
             created_task = self._task_repo.add(task)
             task_dto = TaskMapper.to_dto(created_task)
             logger.info(f"[TaskService] Task added successfully, task_id={created_task.id}")
