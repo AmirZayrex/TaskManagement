@@ -88,3 +88,25 @@ class TaskService:
         except Exception as e:
             logger.error(f"[TaskService] delete_task error: {e}")
             return Response(success=False, message="An error occurred while deleting the task.")
+
+    def get_all_tasks(self) -> Response:
+        try:
+            tasks = self._task_repo.get_all()
+            if tasks:
+                task_dtos = [TaskMapper.to_dto(t) for t in tasks]
+                return Response(
+                    success=True,
+                    message=f"{len(task_dtos)} tasks retrieved.",
+                    data=task_dtos
+                )
+            else:
+                return Response(success=False,
+                                message="No tasks found",
+                                data=[])
+        except Exception as e:
+            logger.error(f"[TaskService] get_all_tasks error: {e}")
+            return Response(
+                success=False,
+                message="An error occurred while retrieving tasks.",
+                data=[]
+            )

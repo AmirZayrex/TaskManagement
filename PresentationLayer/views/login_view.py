@@ -5,7 +5,6 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-
 # TODO Add Unit test and integration test
 class LoginView(Frame):
     def __init__(self, master, main_view, user_service: UserService):
