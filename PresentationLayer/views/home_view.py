@@ -5,7 +5,9 @@ from PresentationLayer.views.task_details_view import TaskDetailsView
 from PresentationLayer.components.tooltip import ToolTip
 from tkinter import messagebox
 
-class HomeView(Frame):
+
+# TODO: Add Add Task Button
+class TaskManagement(Frame):
     def __init__(self, master, main_view, user: UserDTO, task_service: TaskService):
         super().__init__(master)
 
@@ -95,13 +97,65 @@ class HomeView(Frame):
 
         # پر کردن جدول
         for task in self.current_tasks:
+            # فرمت خوانا برای Status و Priority
+            status_label = task.status.value.replace("_", " ").title()
+            priority_label = task.priority.value.replace("_", " ").title() if hasattr(task.priority, "value") else str(
+                task.priority)
+
             if self.user.role == "MANAGER":
                 self.task_table.insert(
                     "", "end",
-                    values=(task.title, task.status, task.priority, task.user.username)
+                    values=(task.title, status_label, priority_label, task.user.username)
                 )
             else:
                 self.task_table.insert(
                     "", "end",
-                    values=(task.title, task.status, task.priority)
+                    values=(task.title, status_label, priority_label)
                 )
+
+    def _get_selected_task(self):
+        selected = self.task_table.selection()
+        if not selected:
+            return None
+
+        index = self.task_table.index(selected[0])
+        if index < 0 or index >= len(self.current_tasks):
+            return None
+
+        return self.current_tasks[index]
+
+    def _add_task(self):
+        # TODO: اینجا می‌تونی AddEditTaskView(mode="add") رو باز کنی
+        messagebox.showinfo("Add Task", "Open Add Task dialog here.")
+
+    def _edit_task(self):
+        task = self._get_selected_task()
+        if not task:
+            messagebox.showwarning("No selection", "Please select a task first.")
+            return
+        # TODO: اینجا می‌تونی AddEditTaskView(mode="edit", task=task) رو باز کنی
+        messagebox.showinfo("Edit Task", f"Open Edit dialog for task: {task.title}")
+
+    def _delete_task(self):
+        task = self._get_selected_task()
+        if not task:
+            messagebox.showwarning("No selection", "Please select a task first.")
+            return
+
+        if not messagebox.askyesno("Confirm", f"Delete task '{task.title}'?"):
+            return
+
+        resp = self.task_service.delete_task(task)
+        if resp.success:
+            messagebox.showinfo("Deleted", "Task deleted successfully.")
+            self._load_tasks()  # رفرش لیست بعد از حذف
+        else:
+            messagebox.showerror("Error", resp.message or "Failed to delete task.")
+
+    def _update_task_status(self):
+        task = self._get_selected_task()
+        if not task:
+            messagebox.showwarning("No selection", "Please select a task first.")
+            return
+        # TODO: اینجا می‌تونی یک دیالوگ انتخاب Status باز کنی یا مستقیم به DONE تغییر بدی (اگر Business Rule اجازه می‌ده)
+        messagebox.showinfo("Update Status", f"Update status for task: {task.title}")
