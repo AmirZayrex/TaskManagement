@@ -1,9 +1,9 @@
 from dataclasses import dataclass
-from CommonLayer.enums.user_role import UserRole
+from typing import Optional
+
 @dataclass
 class UserDTO:
-    id: int
-    username: str
-    full_name: str
-    role: UserRole
-    
+    id: Optional[int] = None
+    username: Optional[str] = None
+    full_name: str = ""
+    role: Optional[str] = None

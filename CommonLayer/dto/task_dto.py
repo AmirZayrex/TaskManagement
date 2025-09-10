@@ -1,11 +1,12 @@
 from dataclasses import dataclass
-from CommonLayer.enums.task_status import TaskStatus
-from CommonLayer.enums.task_priority import TaskPriority
+from typing import Optional
 
 @dataclass
 class TaskDTO:
-    id: int
-    title: str
-    status: TaskStatus
-    priority: TaskPriority
-    user_id: int
+    id: Optional[int] = None
+    title: str = ""
+    description: Optional[str] = None
+    priority: Optional[str] = None
+    status: Optional[str] = None
+    user_id: Optional[int] = None
+    user_username: Optional[str] = None

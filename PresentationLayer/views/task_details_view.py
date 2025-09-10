@@ -99,4 +99,12 @@ class TaskDetailsView(Toplevel):
         try:
             response = self.task_service.update_task(task_id=self.task.id,
                                                      new_status=TaskStatus.REQUEST_DONE)
-
+            if response.success:
+                logger.info(f"[TaskDetailsView] {response.message}")
+                messagebox.showinfo("success", response.message)
+            else:
+                logger.warning(f"[TaskDetailsView] {response.message}")
+                messagebox.showwarning("warning", response.message)
+        except Exception as e:
+            logger.error(f"[TaskDetailsView] Error: {e}")
+            messagebox.showerror('Error', "An error occurred while request done")
