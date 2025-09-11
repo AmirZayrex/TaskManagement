@@ -6,27 +6,37 @@ from CommonLayer.decorators.enforce_types import enforce_types
 from CommonLayer.mappers.task_mapper import TaskMapper
 from CommonLayer.enums.task_status import TaskStatus
 from CommonLayer.enums.user_role import UserRole
-from DataAccessLayer.repositories.task_repository import TaskRepository
+# from DataAccessLayer.repositories.task_repository import TaskRepository
 from DataAccessLayer.models.task import Task
-
+from tests.helpers.protocols import TaskRepoProtocol
 logger = logging.getLogger(__name__)
 
 
 class TaskService:
-    def __init__(self, task_repo: TaskRepository):
+    def __init__(self, task_repo: TaskRepoProtocol):
         self._task_repo = task_repo
 
     @performance_logger
     @enforce_types
     def add_task(self, task: Task, current_user) -> Response:
-        """Add a new task (only MANAGER can add tasks for users)"""
-        try:
-            if current_user.role != UserRole.MANAGER:
-                return Response(success=False, message="Only managers can add tasks for users.")
+        """Add a new task (only MANAGER can add tasks for users)."""
 
+        if current_user.role != UserRole.MANAGER:
+            return Response(success=False, message="Only managers can add tasks for users.")
+
+        if self.is_duplicate_task(task.user_id, task.title):
+            return Response(success=False, message="A task with this title already exist for this user.")
+
+        try:
             created_task = self._task_repo.add(task)
+
             task_dto = TaskMapper.to_dto(created_task)
-            logger.info(f"[TaskService] Task added successfully, task_id={created_task.id}, by_user={current_user.username}")
+
+            logger.info(
+                f"[TaskService] Task added successfully, "
+                f"task_id={created_task.id}, by_user={current_user.username}"
+            )
+
             return Response(success=True, message="Task added successfully.", data=task_dto)
 
         except Exception as e:
@@ -164,3 +174,21 @@ class TaskService:
             logger.error(f"[TaskService] update_task error: {e}")
             return Response(success=False, message="An error occurred while updating task.")
 
+
+    # ------------------- Check Duplicate ------------------- #
+    def is_duplicate_task(self, user_id: int, title: str, exclude_task_id: int = None) -> bool:
+        """
+        بررسی می‌کند که آیا برای کاربر مشخص، تاسکی با این عنوان وجود دارد یا نه.
+        اگر exclude_task_id مشخص شود، آن تسک در بررسی لحاظ نمی‌شود (برای Update)
+        """
+        try:
+            query = self._task_repo.get_by_user_id(user_id)
+            if exclude_task_id:
+                query = [t for t in query if t.id != exclude_task_id]
+
+            for task in query:
+                if task.title.strip().lower() == title.strip().lower():
+                    return True
+            return False
+        except Exception as e:
+            raise e
