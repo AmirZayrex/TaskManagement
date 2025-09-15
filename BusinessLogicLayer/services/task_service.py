@@ -1,5 +1,7 @@
 from typing import List, Optional
 import logging
+
+from CommonLayer.enums.task_priority import TaskPriority
 from CommonLayer.models.response import Response
 from CommonLayer.decorators.performance_logger import performance_logger
 from CommonLayer.decorators.enforce_types import enforce_types
@@ -8,12 +10,11 @@ from CommonLayer.enums.task_status import TaskStatus
 from CommonLayer.enums.user_role import UserRole
 # from DataAccessLayer.repositories.task_repository import TaskRepository
 from DataAccessLayer.models.task import Task
-from tests.helpers.protocols import TaskRepoProtocol
 logger = logging.getLogger(__name__)
 
 
 class TaskService:
-    def __init__(self, task_repo: TaskRepoProtocol):
+    def __init__(self, task_repo):
         self._task_repo = task_repo
 
     @performance_logger
@@ -126,6 +127,7 @@ class TaskService:
             new_title: Optional[str] = None,
             new_description: Optional[str] = None,
             new_status: Optional[TaskStatus] = None,
+            new_priority: Optional[TaskPriority] = None,
             new_user_id: Optional[int] = None
     ) -> Response:
         try:
@@ -161,6 +163,7 @@ class TaskService:
                 new_title=new_title,
                 new_description=new_description,
                 new_status=new_status,
+                new_priority=new_priority,
                 new_user_id=new_user_id
             )
             if not updated:

@@ -4,7 +4,6 @@ from .base import Base
 from CommonLayer.enums.task_status import TaskStatus
 from CommonLayer.enums.task_priority import TaskPriority
 
-
 class Task(Base):
     __tablename__ = "tasks"
 

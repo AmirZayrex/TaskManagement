@@ -3,7 +3,6 @@ from sqlalchemy import String, Enum, Integer
 from .base import Base
 from CommonLayer.enums.user_role import UserRole
 
-
 class User(Base):
     __tablename__ = "users"
 

@@ -41,6 +41,7 @@ class TaskRepository(BaseRepository[Task]):
             new_title: Optional[str] = None,
             new_description: Optional[str] = None,
             new_status: Optional[TaskStatus] = None,
+            new_priority: Optional[TaskPriority]  = None,
             new_user_id: Optional[int] = None
     ) -> bool:
         update_values = {}
@@ -51,6 +52,8 @@ class TaskRepository(BaseRepository[Task]):
             update_values["description"] = new_description
         if new_status is not None:
             update_values["status"] = new_status
+        if new_priority is not None:
+            update_values["priority"] = new_priority
         if new_user_id is not None:
             update_values["user_id"] = new_user_id
 
