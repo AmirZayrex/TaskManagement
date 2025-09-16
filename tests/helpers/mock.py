@@ -1,38 +1,56 @@
+from typing import List, Optional
 from tests.helpers.simple_models import Task
 
 class FakeTaskRepo:
     def __init__(self):
-        self.tasks = []
+        self._data: List[Task] = []
+        self._next_id = 1
 
-    def add(self, task: Task) -> Task:
-        task.id = len(self.tasks) + 1
-        self.tasks.append(task)
-        return task
+    def save(self, task: Task) -> Task:
+        if task.id is None:
+            task.id = self._next_id
+            self._next_id += 1
+            self._data.append(task)
+            return task
+        # Update
+        for i, t in enumerate(self._data):
+            if t.id == task.id:
+                self._data[i] = task
+                return task
+        raise ValueError("Task not found for update")
 
-    def get_by_user_id(self, user_id):
-        return [t for t in self.tasks if t.user_id == user_id]
-
-    def get_by_id(self, task_id):
-        for t in self.tasks:
+    def get_by_id(self, task_id: int) -> Optional[Task]:
+        for t in self._data:
             if t.id == task_id:
                 return t
         return None
 
-    def update_task_information(self, task_id, new_title=None,
-                                new_description=None, new_status=None,
-                                new_priority=None, new_user_id=None) -> bool:
-        task = self.get_by_id(task_id)
-        if not task:
-            return False
-        if new_title: task.title = new_title
-        if new_description: task.description = new_description
-        if new_status: task.status = new_status
-        if new_priority: task.priority = new_priority
-        if new_user_id: task.user_id = new_user_id
-        return True
+    def list_all(self) -> List[Task]:
+        return list(self._data)
 
-    def delete(self, task):
-        if task in self.tasks:
-            self.tasks.remove(task)
-            return True
+    def delete(self, task_id: int) -> bool:
+        for i, t in enumerate(self._data):
+            if t.id == task_id:
+                del self._data[i]
+                return True
         return False
+
+    def get_by_user_id(self, user_id: int):
+        """برگردوندن همه تسک‌های یک کاربر خاص"""
+        return [t for t in self._data if t.owner_id == user_id]
+
+    def add(self, task: Task) -> Task:
+        """شبیه‌سازی ذخیره‌سازی تسک در دیتابیس"""
+        if task.id is None:
+            task.id = self._next_id
+            self._next_id += 1
+        self._data.append(task)
+        return task
+
+    def seed(self, tasks: List[Task]):
+        """برای قرار دادن داده اولیه در ریپو در setup تست"""
+        for task in tasks:
+            if task.id is None:
+                task.id = self._next_id
+                self._next_id += 1
+            self._data.append(task)
