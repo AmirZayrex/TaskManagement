@@ -33,3 +33,12 @@ def sample_task():
         priority=TaskPriority.MEDIUM,
         user_id=1
     )
+
+@pytest.fixture
+def current_user(request, normal_user, manager_user):
+    if request.param == "DEFAULT_USER":
+        return normal_user
+    elif request.param == "MANAGER":
+        return manager_user
+    else:
+        raise ValueError(f"Unknown user role: {request.param}")

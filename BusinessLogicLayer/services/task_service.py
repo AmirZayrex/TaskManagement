@@ -109,8 +109,11 @@ class TaskService:
 
     @performance_logger
     @enforce_types
-    def delete_task(self, task: Task) -> Response:
+    def delete_task(self, task: Task, current_user) -> Response:
         try:
+            if current_user.role != UserRole.MANAGER:
+                return Response(success=False, message="Only managers can delete tasks.")
+
             self._task_repo.delete(task)
             logger.info(f"[TaskService] Task deleted successfully, task_id={task.id}")
             return Response(success=True, message="Task deleted successfully.")
