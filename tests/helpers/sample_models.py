@@ -14,7 +14,7 @@ class User:
 class Task:
     id: Optional[int] = None
     title: str = ""
-    desc: Optional[str] = None
+    description: Optional[str] = None
     status: TaskStatus = TaskStatus.TODO
     priority: TaskPriority = TaskPriority.MEDIUM
     owner_id: Optional[int] = None

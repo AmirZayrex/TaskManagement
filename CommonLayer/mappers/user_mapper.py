@@ -3,7 +3,7 @@ from CommonLayer.dto.user_dto import UserDTO
 from typing import List, Union, Optional
 from CommonLayer.enums.user_role import UserRole
 
-def _to_user_role_enum(value: Union[str, UserRole, None]) -> Optional[UserRole]:
+def to_user_role_enum(value: Union[str, UserRole, None]) -> Optional[UserRole]:
     if value is None:
         return None
     if isinstance(value, UserRole):
@@ -21,20 +21,29 @@ def _to_user_role_enum(value: Union[str, UserRole, None]) -> Optional[UserRole]:
 
 class UserMapper:
     @staticmethod
-    def _to_entity(dto: UserDTO) -> User:
+    def to_entity(dto: UserDTO) -> User:
         kwargs = {
             "full_name": dto.full_name,
             "username": dto.username,
-            "role": _to_user_role_enum(dto.role)
+            "role": to_user_role_enum(dto.role)
         }
         kwargs = {k: v for k, v in kwargs.items() if v is not None}
         return User(**kwargs)
 
     @staticmethod
-    def _to_dto(entity: User) -> UserDTO:
+    def to_dto(entity: User) -> UserDTO:
         return UserDTO(
             id= getattr(entity, "id", None),
             full_name= f"{entity.first_name} {entity.last_name}",
             username=entity.username,
-            role=_to_user_role_enum(entity.role)
+            role=to_user_role_enum(entity.role)
         )
+
+    @staticmethod
+    def to_dto_list(entity: User) -> List[UserDTO]:
+        return [UserDTO(
+            id= getattr(entity, "id", None),
+            full_name= f"{entity.first_name} {entity.last_name}",
+            username=entity.username,
+            role=to_user_role_enum(entity.role)
+        )]

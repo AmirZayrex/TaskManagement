@@ -5,13 +5,12 @@ from CommonLayer.models.response import Response
 from CommonLayer.decorators.performance_logger import performance_logger
 from CommonLayer.decorators.enforce_types import enforce_types
 from CommonLayer.mappers.user_mapper import UserMapper
-from DataAccessLayer.repositories.user_repository import UserRepository
 
 logger = logging.getLogger(__name__)
 
 
 class UserService:
-    def __init__(self, repo: UserRepository):
+    def __init__(self, repo):
         self.repo = repo
 
     @performance_logger
