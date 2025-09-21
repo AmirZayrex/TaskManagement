@@ -22,15 +22,26 @@ def task_service(task_repo):
     return TaskService(task_repo)
 
 
-# Users
 @pytest.fixture
 def manager_user():
-    return User(username="manager1", role=UserRole.MANAGER, id=1)
+    return User(
+        username="manager1",
+        role=UserRole.MANAGER,
+        id=1,
+        first_name="Manager",
+        last_name="User"
+    )
 
 
 @pytest.fixture
 def normal_user():
-    return User(username="user1", role=UserRole.DEFAULT_USER, id=2)
+    return User(
+        username="user1",
+        role=UserRole.DEFAULT_USER,
+        id=2,
+        first_name="Normal",
+        last_name="User"
+    )
 
 
 # Parameterized current_user
@@ -78,10 +89,28 @@ def user_service(user_repo):
 @pytest.fixture
 def sample_user():
     return User(
+        id=20,
+        first_name="Test",
+        last_name="User",
         username="testuser",
-        role= UserRole.DEFAULT_USER
+        password="",
+        role=UserRole.DEFAULT_USER
     )
 
 @pytest.fixture
 def saved_user(user_repo, sample_user):
-    return user_repo._data[0]
+    user_repo.seed([sample_user])
+    return sample_user
+
+@pytest.fixture
+def user_with_password(user_repo):
+    user = User(
+        id=52,
+        first_name="Amir",
+        last_name="Zayrex",
+        username="zayrex1",
+        password="zayrex2",
+        role=UserRole.DEFAULT_USER
+    )
+    user_repo.seed([user])
+    return user

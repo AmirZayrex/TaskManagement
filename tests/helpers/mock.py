@@ -1,4 +1,6 @@
 from typing import List, Optional, Any
+from DataAccessLayer.models.user import User
+from CommonLayer.enums.user_role import UserRole
 
 class FakeTaskRepo:
     def __init__(self):
@@ -123,16 +125,27 @@ class FakeTaskRepo:
                 self._next_id += 1
             self._data.append(task)
 
+
 class FakeUserRepo:
     def __init__(self):
-        self._data = []
+        self._data: List[User] = []
         self._counter = 1
 
-    def get_user_by_id(self, user_id: int):
-        return next((for u in self._data if u.id == user_id), None)
+    def get_by_id(self, user_id: int) -> Optional[User]:
+        return next((u for u in self._data if u.id == user_id), None)
 
-    def get_user_by_username(self, username: str):
-        return next((for u in self._data if u.user_name == username), None)
+    def get_by_username(self, username: str) -> Optional[User]:
+        return next((u for u in self._data if u.username == username), None)
 
-    def list_all_users(self) -> Optional[List]:
-        return self._data
+    def list_all_users(self) -> List[User]:
+        return list(self._data)
+
+    def get_all_default_users(self) -> List[User]:
+        return [u for u in self._data if u.role == UserRole.DEFAULT_USER]
+
+    def seed(self, users: List[User]):
+        for u in users:
+            if not u.id:
+                u.id = self._counter
+                self._counter += 1
+            self._data.append(u)

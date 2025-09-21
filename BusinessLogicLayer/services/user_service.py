@@ -25,13 +25,13 @@ class UserService:
                 return Response(success=False, message="Username and password are required.")
 
             user = self.repo.get_by_username(username)
-            if not user:
-                logger.warning(f"[UserService] User not found, username={username}")
-                return Response(success=False, message="User not found.")
+            # if not user:
+            #     logger.warning(f"[UserService] User not found, username={username}")
+            #     return Response(success=False, message="User not found.")
 
-            if user.password != password:
-                logger.warning(f"[UserService] Invalid password, username={username}")
-                return Response(success=False, message="Invalid password.")
+            if not user or user.password != password:
+                logger.warning(f"[UserService] Invalid username or password, username={username}")
+                return Response(success=False, message="Invalid username or password.")
 
             user_dto = UserMapper.to_dto(user)
             logger.info(f"[UserService] Login successful, username={username}")
@@ -95,7 +95,7 @@ class UserService:
                 return Response(success=True, message="Default users retrieved successfully.", data=user_dtos)
 
             logger.warning("[UserService] No default users found.")
-            return Response(success=False, message="No default users found.", data=[])
+            return Response(success=True, message="No default users found.", data=[])
 
         except Exception as e:
             logger.error(f"[UserService] get_all_default_users error: {e}")
