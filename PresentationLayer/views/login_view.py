@@ -5,7 +5,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-# TODO Add Unit test and integration test
+
 class LoginView(Frame):
     def __init__(self, master, main_view, user_service: UserService):
         super().__init__(master)
@@ -16,41 +16,51 @@ class LoginView(Frame):
         self._configure_layout()
         self._initialize_widgets()
         self._initialize_buttons()
-        self.setup_keyboard_bindings()
+        self._setup_keyboard_bindings()
 
     def _configure_layout(self):
         self.grid_rowconfigure(0, weight=1)
         self.grid_columnconfigure(0, weight=1)
 
+    # ---------- Widgets ----------
     def _initialize_widgets(self):
-        self.form_frame = Frame(self)
+        self.form_frame = Frame(self, padding=30, bootstyle="light")
         self.form_frame.grid(row=0, column=0, padx=50, pady=50)
 
         title_label = Label(
             self.form_frame,
-            text="Welcome to login 👋",
-            font=("Helvetica", 16, "bold")
+            text="🔐 Task Management Login",
+            font=("Helvetica", 18, "bold"),
+            bootstyle="primary"
         )
-        title_label.grid(row=0, column=0, pady=(0, 20))
+        title_label.grid(row=0, column=0, pady=(0, 10))
+
+        subtitle_label = Label(
+            self.form_frame,
+            text="Please enter your credentials to continue",
+            font=("Helvetica", 10),
+            bootstyle="secondary"
+        )
+        subtitle_label.grid(row=1, column=0, pady=(0, 20))
 
         self.username_entry = PlaceholderEntry(self.form_frame, placeholder="Username")
-        self.username_entry.grid(row=1, column=0, pady=10, ipadx=5, ipady=5)
+        self.username_entry.grid(row=2, column=0, pady=10, ipadx=8, ipady=8)
 
-        self.password_entry = PlaceholderEntry(self.form_frame, placeholder="Password", is_pasword=True)
-        self.password_entry.grid(row=2, column=0, pady=10, ipadx=5, ipady=5)
+        self.password_entry = PlaceholderEntry(self.form_frame, placeholder="Password", is_password=True)
+        self.password_entry.grid(row=3, column=0, pady=10, ipadx=8, ipady=8)
 
         self.error_label = Label(self.form_frame, text="", foreground="red")
-        self.error_label.grid(row=3, column=0, pady=10)
+        self.error_label.grid(row=4, column=0, pady=(5, 10))
 
     def _initialize_buttons(self):
         self.login_btn = Button(
             self.form_frame,
             text="Login",
             command=self._handle_login,
-            bootstyle="outline-success",
+            bootstyle="success, outline",
             width=20
         )
-        self.login_btn.grid(row=4, column=0, pady=(10, 5))
+        self.login_btn.grid(row=5, column=0, pady=(10, 5))
 
     def _handle_login(self):
         try:
@@ -62,7 +72,6 @@ class LoginView(Frame):
             if not password:
                 return self._show_error_and_focus("Password cannot be empty", self.password_entry)
 
-            # جلوگیری از کلیک چندباره
             self.login_btn.config(state="disabled")
             response = self.service.login(username, password)
             self.login_btn.config(state="normal")
@@ -82,10 +91,9 @@ class LoginView(Frame):
     def _handle_successful_login(self, user_dto):
         self.error_label.config(text="")
         self._clear_fields()
-        # انتقال به صفحه‌ی Home و ارسال user_dto
         self.main_view.switch_frame("home", user=user_dto)
 
-    def setup_keyboard_bindings(self):
+    def _setup_keyboard_bindings(self):
         self.focus()
         self.username_entry.bind("<Return>", lambda e: self.password_entry.focus_set())
         self.password_entry.bind("<Return>", lambda e: self._handle_login())
