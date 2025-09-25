@@ -29,16 +29,16 @@ class TaskDetailsView(Toplevel):
         info_frame = Frame(self)
         info_frame.pack(padx=20, pady=10, fill="x")
 
-        Label(info_frame, text="Title:", font=("Helvetica", 10, "bold")).grid(row=0, column=0, sticky="w", pady=5)
+        Label(info_frame, text="Title:", font=("Helvetica", 12, "bold")).grid(row=0, column=0, sticky="w", pady=5)
         Label(info_frame, text=self.task.title).grid(row=0, column=1, sticky="w", pady=5)
 
-        Label(info_frame, text="Status:", font=("Helvetica", 10, "bold")).grid(row=1, column=0, sticky="w", pady=5)
+        Label(info_frame, text="Status:", font=("Helvetica", 12, "bold")).grid(row=1, column=0, sticky="w", pady=5)
         Label(info_frame, text=self.task.status).grid(row=1, column=1, sticky="w", pady=5)
 
-        Label(info_frame, text="Priority:", font=("Helvetica", 10, "bold")).grid(row=2, column=0, sticky="w", pady=5)
+        Label(info_frame, text="Priority:", font=("Helvetica", 12, "bold")).grid(row=2, column=0, sticky="w", pady=5)
         Label(info_frame, text=self.task.priority).grid(row=2, column=1, sticky="w", pady=5)
 
-        Label(info_frame, text="Description:", font=("Helvetica", 10, "bold")).grid(row=3, column=0, sticky="nw",
+        Label(info_frame, text="Description:", font=("Helvetica", 12, "bold")).grid(row=3, column=0, sticky="nw",
                                                                                     pady=5)
         description_box = Text(info_frame, wrap="word", height=6, width=40)
         description_box.grid(row=3, column=1, pady=5, sticky="w")

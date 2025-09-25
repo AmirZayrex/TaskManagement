@@ -32,7 +32,6 @@ class ActionButtonsFrame(Frame):
             self._setup_only_user_buttons()
 
 
-
     def _setup_only_manager_buttons(self):
         Button(self, text="Edit Task",
                bootstyle="info",

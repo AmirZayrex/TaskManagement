@@ -2,7 +2,8 @@ import pytest
 from CommonLayer.enums.task_priority import TaskPriority
 from CommonLayer.enums.task_status import TaskStatus
 from DataAccessLayer.models.task import Task
-
+from DataAccessLayer.models.user import User
+from CommonLayer.enums.user_role import UserRole
 # ---------- تست افزودن تسک ----------
 def test_add_task_by_normal_user(task_service, normal_user, sample_task, task_repo):
     res = task_service.add_task(sample_task, normal_user)
@@ -270,12 +271,39 @@ def test_get_task_by_status_found(task_service, saved_task):
 
 def test_get_task_by_status_not_found(task_service):
     res = task_service.get_task_by_status(TaskStatus.DONE)
-    assert res.success in [False, True]  # بسته به اینکه قبلاً تسکی ساخته شده یا نه
+    assert res.success in [False, True]
     if not res.success:
         assert res.data == []
 
-def test_get_all_tasks(task_service, saved_task):
-    res = task_service.get_all_tasks()
+def test_get_all_tasks(task_service, saved_task, current_user):
+    res = task_service.get_tasks(current_user)
     assert res.success is True
     assert len(res.data) >= 1
     assert any(t.id == saved_task.id for t in res.data)
+
+@pytest.mark.usefixtures("saved_task")
+def test_get_tasks_manager(task_service, saved_task):
+    manager_user = User(id=999, username="manager", role=UserRole.MANAGER)
+    res = task_service.get_tasks(current_user=manager_user)
+
+    assert res.success is True
+    assert len(res.data) >= 1
+    assert any(task.title == saved_task.title for task in res.data)
+
+
+@pytest.mark.usefixtures("saved_task")
+def test_get_tasks_default_user(task_service, saved_task):
+    normal_user = User(id=saved_task.user_id, username="normal_user", role=UserRole.DEFAULT_USER)
+    res = task_service.get_tasks(current_user=normal_user)
+
+    assert res.success is True
+    assert all(task.user_id == normal_user.id for task in res.data)
+
+
+def test_get_tasks_default_user_no_tasks(task_service):
+    normal_user = User(id=12345, username="no_task_user", role=UserRole.DEFAULT_USER)
+    res = task_service.get_tasks(current_user=normal_user)
+
+    assert res.success is True
+    assert res.data == []
+    assert  "0 task" in res.message.lower()

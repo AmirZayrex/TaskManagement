@@ -38,7 +38,7 @@ class TaskService:
             )
             return Response(success=True, message="Task added successfully.", data=task_dto)
         except Exception as e:
-            logger.error(f"[TaskService] Add task error: {e}")
+            logger.error(f"[TaskService] add_task error: {e}")
             return Response(success=False, message="An error occurred while adding the task.")
 
     # ------------------- Update Task ------------------- #
@@ -70,7 +70,6 @@ class TaskService:
 
             # ------------------- Role-based rules ------------------- #
             if current_user.role == UserRole.DEFAULT_USER:
-                # کاربران عادی فقط وضعیت را تغییر می‌دهند
                 if normalized_status:
                     if task.status == TaskStatus.TODO and normalized_status != TaskStatus.IN_PROGRESS:
                         return Response(success=False, message="You can only move task to In Progress.")
@@ -127,7 +126,7 @@ class TaskService:
             logger.error(f"[TaskService] delete_task error: {e}")
             return Response(success=False, message="An error occurred while deleting the task.")
 
-    # ------------------- Get Tasks ------------------- #
+    # ------------------- Get Single Task ------------------- #
     @performance_logger
     @enforce_types
     def get_task_by_task_id(self, task_id: int) -> Response:
@@ -140,6 +139,7 @@ class TaskService:
             logger.error(f"[TaskService] get_task_by_task_id error: {e}")
             return Response(success=False, message="An error occurred while retrieving the task.")
 
+    # ------------------- Get Tasks By User ------------------- #
     @performance_logger
     @enforce_types
     def get_task_by_user_id(self, user_id: int) -> Response:
@@ -155,6 +155,7 @@ class TaskService:
             logger.error(f"[TaskService] get_task_by_user_id error: {e}")
             return Response(success=False, message="An error occurred while retrieving tasks by user.", data=[])
 
+    # ------------------- Get Tasks By Status ------------------- #
     @performance_logger
     @enforce_types
     def get_task_by_status(self, status: TaskStatus) -> Response:
@@ -170,19 +171,31 @@ class TaskService:
             logger.error(f"[TaskService] get_task_by_status error: {e}")
             return Response(success=False, message="An error occurred while retrieving tasks by status.", data=[])
 
+    # ------------------- Get Tasks By Role ------------------- #
     @performance_logger
     @enforce_types
-    def get_all_tasks(self) -> Response:
+    def get_tasks(self, current_user) -> Response:
+        """
+        Get tasks based on user role:
+        - Manager -> all tasks
+        - DefaultUser -> only their own tasks
+        """
         try:
-            tasks = self._task_repo.get_all()
+            # ✅ همه task ها با user_id موجود
+            if current_user.role == UserRole.MANAGER:
+                tasks = self._task_repo.get_all()  # فقط Task ها، Mapper فیلد username را پر می‌کند
+            else:
+                tasks = self._task_repo.get_by_user_id(current_user.id)
+
             task_dtos = [TaskMapper.to_dto(t) for t in tasks] if tasks else []
+
             return Response(
-                success=bool(task_dtos),
-                message=f"{len(task_dtos)} tasks retrieved." if task_dtos else "No tasks found.",
+                success=True,
+                message=f"{len(task_dtos)} tasks retrieved.",
                 data=task_dtos
             )
         except Exception as e:
-            logger.error(f"[TaskService] get_all_tasks error: {e}")
+            logger.error(f"[TaskService] get_tasks error: {e}")
             return Response(success=False, message="An error occurred while retrieving tasks.", data=[])
 
     # ------------------- Duplicate Check ------------------- #
