@@ -1,4 +1,4 @@
-from ttkbootstrap import Label, Button, Frame, Treeview, Scrollbar, VERTICAL
+from ttkbootstrap import Button, Frame, Treeview, Scrollbar, VERTICAL
 from BusinessLogicLayer.services.task_service import TaskService
 from BusinessLogicLayer.services.user_service import UserService
 from CommonLayer.dto.user_dto import UserDTO
@@ -31,18 +31,16 @@ class TaskManagementView(Frame):
 
     # ---------- Widgets ----------
     def _initialize_widgets(self):
-        role_label = self.user.role.name if hasattr(self.user.role, "name") else str(self.user.role)
-
-        self.welcome_label = Label(
-            self,
-            text=f"Welcome {self.user.full_name} ({role_label})",
-            font=("Helvetica", 16, "bold"),
-            bootstyle="primary"
-        )
-        self.welcome_label.grid(row=0, column=0, pady=20, padx=40, sticky='w')
-
         self.buttons_frame = Frame(self)
-        self.buttons_frame.grid(row=2, column=0, pady=(10, 0), sticky='w')
+        self.buttons_frame.grid(row=2, column=0, padx=10, pady=(10, 0), sticky='w')
+
+        self.back_btn = Button(
+            self.buttons_frame,
+            text="Back",
+            bootstyle="danger",
+            command=self._back_to_home
+        )
+        self.back_btn.pack(side="left", padx=(0, 10), pady=(0, 10))
 
         # ---------- Manager buttons ----------
         if self.user.role == UserRole.MANAGER:
@@ -58,7 +56,7 @@ class TaskManagementView(Frame):
         # ---------- Promote button ----------
         self.promote_status_btn = Button(
             self.buttons_frame,
-            text="Promote Task Status",
+            text="",
             bootstyle="info",
             command=self._update_task_status
         )
@@ -105,7 +103,8 @@ class TaskManagementView(Frame):
         for task in self.current_tasks:
             status_label = getattr(task.status, "value", str(task.status)).replace("_", " ").title()
             priority = task.priority
-            priority_label = getattr(priority, "value", str(priority)).replace("_", " ").title() if not isinstance(priority, tuple) else str(priority[0]).replace("_", " ").title()
+            priority_label = getattr(priority, "value", str(priority)).replace("_", " ").title()\
+                if not isinstance(priority, tuple) else str(priority[0]).replace("_", " ").title()
             if self.user.role == UserRole.MANAGER:
                 username = getattr(task, "user_username", str(getattr(task, "user_id", "Unknown")))
                 self.task_table.insert("", "end", values=(task.title, status_label, priority_label, username))
@@ -213,3 +212,6 @@ class TaskManagementView(Frame):
             self._load_tasks()
         else:
             messagebox.showerror("Error", resp.message or "Failed to promote task.")
+
+    def _back_to_home(self):
+        self.main_view.switch_frame("home")
