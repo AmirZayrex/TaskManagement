@@ -9,6 +9,7 @@ from CommonLayer.decorators.performance_logger import performance_logger
 from CommonLayer.decorators.enforce_types import enforce_types
 from CommonLayer.mappers.task_mapper import TaskMapper
 from DataAccessLayer.models.task import Task
+from CommonLayer.dto.task_dto import TaskDTO
 
 logger = logging.getLogger(__name__)
 
@@ -113,19 +114,38 @@ class TaskService:
             return Response(success=False, message="An error occurred while updating task.")
 
     # ------------------- Delete Task ------------------- #
+    # def delete_task(self, task: TaskDTO, current_user) -> Response:
+    #     if current_user.role != UserRole.MANAGER:
+    #         return Response(success=False, message="Only managers can delete tasks.")
+    #     try:
+    #         entity = self._task_repo.get_by_id(task.id)
+    #         if not entity:
+    #             return Response(success=False, message="Task not found.")
+    #
+    #         self._task_repo.delete(entity)
+    #         logger.info(f"[TaskService] Task deleted successfully, task_id={task.id}")
+    #         return Response(success=True, message="Task deleted successfully.")
+    #     except Exception as e:
+    #         logger.error(f"[TaskService] delete_task error: {e}")
+    #         return Response(success=False, message="An error occurred while deleting the task.")
+
     @performance_logger
-    @enforce_types
-    def delete_task(self, task: Task, current_user) -> Response:
+    def delete_task(self, task_id: int, current_user) -> Response:
         if current_user.role != UserRole.MANAGER:
             return Response(success=False, message="Only managers can delete tasks.")
         try:
-            self._task_repo.delete(task)
-            logger.info(f"[TaskService] Task deleted successfully, task_id={task.id}")
+            # پیدا کردن Task اصلی در دیتابیس
+            entity = self._task_repo.get_by_id(task_id)
+            if not entity:
+                return Response(success=False, message="Task not found.")
+
+            # حذف Task
+            self._task_repo.delete(entity)
+            logger.info(f"[TaskService] Task deleted successfully, task_id={task_id}")
             return Response(success=True, message="Task deleted successfully.")
         except Exception as e:
             logger.error(f"[TaskService] delete_task error: {e}")
             return Response(success=False, message="An error occurred while deleting the task.")
-
     # ------------------- Get Single Task ------------------- #
     @performance_logger
     @enforce_types

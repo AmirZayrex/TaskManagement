@@ -33,6 +33,7 @@ class HomeView(Frame):
         self.welcome_label = Label(
             self.form_frame,
             text=f"Welcome {self.current_user.full_name} ({role_name})",
+
             font=("Helvetica", 18, "bold"),
             bootstyle="primary"
         )
@@ -71,7 +72,7 @@ class HomeView(Frame):
             self.form_frame,
             text="📝 Pending Approvals",
             bootstyle="primary",
-            command=self._negative_to_pending_tasks,
+            command=self._go_to_to_pending_tasks,
             width=20,
             padding=(10, 8)
         )
@@ -99,7 +100,7 @@ class HomeView(Frame):
         # UserOverviewView(self, self.user_service)
         pass
 
-    def _negative_to_pending_tasks(self):
+    def _go_to_to_pending_tasks(self):
         pass
 
     def _logout(self):

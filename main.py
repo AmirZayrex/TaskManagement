@@ -58,7 +58,6 @@ def main():
     root.title("Task Management App")
     # root.geometry("900x600")
 
-    # فقط MainView بساز و به master بده، نیازی به pack نیست
     MainView(root, task_service, user_service)
 
     root.mainloop()

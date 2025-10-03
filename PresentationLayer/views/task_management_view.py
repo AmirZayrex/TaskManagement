@@ -1,4 +1,4 @@
-from ttkbootstrap import Button, Frame, Treeview, Scrollbar, VERTICAL
+from ttkbootstrap import Button, Frame, Treeview, Scrollbar, VERTICAL, Combobox
 from BusinessLogicLayer.services.task_service import TaskService
 from BusinessLogicLayer.services.user_service import UserService
 from CommonLayer.dto.user_dto import UserDTO
@@ -20,7 +20,7 @@ class TaskManagementView(Frame):
         self.current_tasks = []
 
         self._configure_layout()
-        self._initialize_widgets()
+        self._initialize_buttons()
         self._setup_treeview()
         self._load_tasks()
 
@@ -30,7 +30,7 @@ class TaskManagementView(Frame):
         self.grid_columnconfigure(0, weight=1)
 
     # ---------- Widgets ----------
-    def _initialize_widgets(self):
+    def _initialize_buttons(self):
         self.buttons_frame = Frame(self)
         self.buttons_frame.grid(row=2, column=0, padx=10, pady=(10, 0), sticky='w')
 
@@ -56,12 +56,23 @@ class TaskManagementView(Frame):
         # ---------- Promote button ----------
         self.promote_status_btn = Button(
             self.buttons_frame,
-            text="",
+            text="Select a task",
             bootstyle="info",
             command=self._update_task_status
         )
         self.promote_status_btn.pack(side="left", pady=(0, 10))
 
+    # ---------- ComboBox ----------
+    def _setup_combo_boxes(self):
+        values = [TaskStatus.TODO.value.replace("_", " ").title(),
+                  TaskStatus.IN_PROGRESS.value.replace("_", " ").title(),
+                  TaskStatus.REQUEST_DONE.value.replace("_", " ").title(),
+                  TaskStatus.DONE.value.replace("_", " ").title()]
+        self.status_combo = Combobox(
+            self,
+            values=values,
+
+        )
     # ---------- Treeview ----------
     def _setup_treeview(self):
         columns = ("Title", "Status", "Priority", "Username") if self.user.role == UserRole.MANAGER else ("Title", "Status", "Priority")
@@ -77,16 +88,12 @@ class TaskManagementView(Frame):
 
         ToolTip(self.task_table, "برای دیدن جزئیات روی تسک دابل کلیک کنید")
         self.task_table.bind("<Double-1>", self._on_task_double_click)
+        self.task_table.bind("<<TreeviewSelect>>", self._on_task_select)
 
     def _on_task_double_click(self, event):
-        selected = self.task_table.selection()
-        if not selected:
-            return
-        index = self.task_table.index(selected[0])
-        if index >= len(self.current_tasks):
-            return
-        task = self.current_tasks[index]
-        TaskDetailsView(self, task, self.user, self.task_service)
+        task = self._get_selected_task()
+        if task:
+            TaskDetailsView(self, task, self.user, self.task_service)
 
     # ---------- Data Loading ----------
     def _load_tasks(self):
@@ -101,10 +108,18 @@ class TaskManagementView(Frame):
         self.current_tasks = response.data or []
 
         for task in self.current_tasks:
+            # تبدیل وضعیت به Enum (اگه string باشه)
+            if isinstance(task.status, str):
+                try:
+                    task.status = TaskStatus(task.status)
+                except ValueError:
+                    print(f"⚠ Unknown status from DB: {task.status}")
+
             status_label = getattr(task.status, "value", str(task.status)).replace("_", " ").title()
             priority = task.priority
             priority_label = getattr(priority, "value", str(priority)).replace("_", " ").title()\
                 if not isinstance(priority, tuple) else str(priority[0]).replace("_", " ").title()
+
             if self.user.role == UserRole.MANAGER:
                 username = getattr(task, "user_username", str(getattr(task, "user_id", "Unknown")))
                 self.task_table.insert("", "end", values=(task.title, status_label, priority_label, username))
@@ -118,7 +133,16 @@ class TaskManagementView(Frame):
         index = self.task_table.index(selected[0])
         if index < 0 or index >= len(self.current_tasks):
             return None
-        return self.current_tasks[index]
+        task = self.current_tasks[index]
+
+        # تبدیل به Enum برای اطمینان
+        if isinstance(task.status, str):
+            try:
+                task.status = TaskStatus(task.status)
+            except ValueError:
+                print(f"⚠ Unknown status: {task.status}")
+
+        return task
 
     # ---------- Actions ----------
     def _add_task(self):
@@ -153,12 +177,34 @@ class TaskManagementView(Frame):
             return
         if not messagebox.askyesno("Confirm", f"Delete task '{task.title}'?"):
             return
-        resp = self.task_service.delete_task(task, current_user=self.user)
+        resp = self.task_service.delete_task(task.id, current_user=self.user)
         if resp.success:
             messagebox.showinfo("Deleted", "Task deleted successfully.")
             self._load_tasks()
         else:
             messagebox.showerror("Error", resp.message or "Failed to delete task.")
+
+    def _on_task_select(self, event):
+        """وقتی کاربر تسکی انتخاب می‌کنه متن دکمه رو آپدیت کنه"""
+        task = self._get_selected_task()
+        if not task:
+            self.promote_status_btn.config(text="Select a task")
+            return
+
+        if self.user.role == UserRole.DEFAULT_USER:
+            if task.status == TaskStatus.TODO:
+                self.promote_status_btn.config(text="Mark as In Progress")
+            elif task.status == TaskStatus.IN_PROGRESS:
+                self.promote_status_btn.config(text="Request to Done")
+            else:
+                self.promote_status_btn.config(text="No Further Action")
+        elif self.user.role == UserRole.MANAGER:
+            if task.status == TaskStatus.TODO:
+                self.promote_status_btn.config(text="Mark as In Progress")
+            elif task.status == TaskStatus.REQUEST_DONE:
+                self.promote_status_btn.config(text="Approve as Done")
+            else:
+                self.promote_status_btn.config(text="No Further Action")
 
     def _update_task_status(self):
         task = self._get_selected_task()
@@ -167,16 +213,13 @@ class TaskManagementView(Frame):
             return
 
         next_status = None
-        new_btn_text = None
 
         # ---- قوانین برای DefaultUser ----
         if self.user.role == UserRole.DEFAULT_USER:
             if task.status == TaskStatus.TODO:
                 next_status = TaskStatus.IN_PROGRESS
-                new_btn_text = "Mark as In Progress"
             elif task.status == TaskStatus.IN_PROGRESS:
                 next_status = TaskStatus.REQUEST_DONE
-                new_btn_text = "Request to Done"
             else:
                 messagebox.showwarning("Warning", "You cannot promote this task further.")
                 return
@@ -185,22 +228,13 @@ class TaskManagementView(Frame):
         elif self.user.role == UserRole.MANAGER:
             if task.status == TaskStatus.TODO:
                 next_status = TaskStatus.IN_PROGRESS
-                new_btn_text = "Mark as In Progress"
-            elif task.status == TaskStatus.IN_PROGRESS:
-                next_status = TaskStatus.REQUEST_DONE
-                new_btn_text = "Move to Request Done"
             elif task.status == TaskStatus.REQUEST_DONE:
                 next_status = TaskStatus.DONE
-                new_btn_text = "Approve as Done"
             else:
                 messagebox.showinfo("Info", "Task is already done.")
                 return
 
-        # --- به‌روزرسانی متن دکمه ---
-        if new_btn_text:
-            self.promote_status_btn.config(text=new_btn_text)
-
-        # --- درخواست به سرویس ---
+        # درخواست به سرویس
         resp = self.task_service.update_task(
             task_id=task.id,
             current_user=self.user,
@@ -208,10 +242,10 @@ class TaskManagementView(Frame):
         )
 
         if resp.success:
-            messagebox.showinfo("Success", f"Task promoted to {next_status.value.replace('_',' ').title()}.")
+            messagebox.showinfo("Success", f"Task promoted to {next_status.value.replace('_', ' ').title()}.")
             self._load_tasks()
         else:
             messagebox.showerror("Error", resp.message or "Failed to promote task.")
 
     def _back_to_home(self):
-        self.main_view.switch_frame("home")
+        self.main_view.switch_frame("home", self.user)
