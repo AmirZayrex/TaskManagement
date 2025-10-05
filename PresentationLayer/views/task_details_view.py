@@ -1,8 +1,8 @@
-from ttkbootstrap import Toplevel, Frame, Label, DISABLED
+from ttkbootstrap import Toplevel, Frame, Label, DISABLED, Button
 from tkinter import Text
 from BusinessLogicLayer.services.task_service import TaskService
 import logging
-from CommonLayer.enums.task_status import TaskStatus
+
 
 logger = logging.getLogger(__name__)
 
@@ -46,3 +46,14 @@ class TaskDetailsView(Toplevel):
         description_box.insert("1.0", self.task.description or "No description provided.")
         description_box.config(state=DISABLED)
 
+        self.back_btn = Button(
+            info_frame,
+            text="Back",
+            style="outline-danger",
+            command=self._close_view,
+            width=8
+        )
+        self.back_btn.grid(row=5, column=1, pady=5)
+
+    def _close_view(self):
+        self.destroy()

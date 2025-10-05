@@ -1,8 +1,7 @@
 from ttkbootstrap import Button, Label, Frame
 from CommonLayer.dto.user_dto import UserDTO
 from BusinessLogicLayer.services.user_service import UserService
-from PresentationLayer.views.task_management_view import TaskManagementView
-# from PresentationLayer.views.user_overview_view import UserOverviewView
+from CommonLayer.enums.user_role import UserRole
 
 
 class HomeView(Frame):
@@ -46,7 +45,7 @@ class HomeView(Frame):
         # Task Management Button
         self.task_btn = Button(
             self.form_frame,
-            text="📊 Task Management",
+            text=f"📊 {'Task Management' if self.current_user.role == UserRole.MANAGER else 'My Tasks'}",
             bootstyle="info",
             command=self._go_to_task_management,
             width=20,
@@ -56,28 +55,29 @@ class HomeView(Frame):
         row += 1
 
         # User Overview Button
-        self.user_btn = Button(
-            self.form_frame,
-            text="🧑‍💻 User Overview",
-            bootstyle="secondary",
-            command=self._go_to_user_overview,
-            width=20,
-            padding=(10, 8)
-        )
-        self.user_btn.grid(row=row, column=0, pady=10)
-        row += 1
+        if self.current_user.role == UserRole.MANAGER:
+            self.user_btn = Button(
+                self.form_frame,
+                text="🧑‍💻 User Overview",
+                bootstyle="secondary",
+                command=self._go_to_user_overview,
+                width=20,
+                padding=(10, 8)
+            )
+            self.user_btn.grid(row=row, column=0, pady=10)
+            row += 1
 
-        # Pending Approvals Button
-        self.pending_tasks_btn = Button(
-            self.form_frame,
-            text="📝 Pending Approvals",
-            bootstyle="primary",
-            command=self._go_to_to_pending_tasks,
-            width=20,
-            padding=(10, 8)
-        )
-        self.pending_tasks_btn.grid(row=row, column=0, pady=10)
-        row += 1
+            # Pending Approvals Button
+            self.pending_tasks_btn = Button(
+                self.form_frame,
+                text="📝 Pending Approvals",
+                bootstyle="primary",
+                command=self._go_to_to_pending_tasks,
+                width=20,
+                padding=(10, 8)
+            )
+            self.pending_tasks_btn.grid(row=row, column=0, pady=10)
+            row += 1
 
         # Logout Button
         self.logout_btn = Button(
