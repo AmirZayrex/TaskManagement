@@ -58,7 +58,7 @@ class HomeView(Frame):
         if self.current_user.role == UserRole.MANAGER:
             self.user_btn = Button(
                 self.form_frame,
-                text="🧑‍💻 User Overview",
+                text="🧑‍💻 Dashboard",
                 bootstyle="secondary",
                 command=self._go_to_user_overview,
                 width=20,
