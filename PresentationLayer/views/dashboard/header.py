@@ -1,7 +1,6 @@
 from ttkbootstrap import Frame, Label, Button
 from ttkbootstrap.icons import Icon
 from datetime import datetime
-import tkinter as tk
 
 
 class Header(Frame):
@@ -26,27 +25,27 @@ class Header(Frame):
         ).pack(side="left", padx=10)
 
         # بخش راست (آیکون‌ها + ساعت)
-        right_frame = Frame(self, bootstyle="secondary")
+        right_frame = Frame(self, style="secondary")
         right_frame.pack(side="right")
 
         # 🔔 آیکون نوتیف
-        notif_icon = Icon("bell")
+        notif_icon = Icon()
         Button(
             right_frame,
             image=notif_icon,
             text="",
-            bootstyle="secondary",
+            style="secondary",
             command=lambda: print("Notifications clicked")
         ).pack(side="left", padx=6)
         self.notif_icon = notif_icon  # جلوگیری از GC
 
         # 👤 آیکون پروفایل
-        profile_icon = Icon("person-circle")
+        profile_icon = Icon()
         Button(
             right_frame,
             image=profile_icon,
             text="",
-            bootstyle="secondary",
+            style="secondary",
             command=lambda: print("Profile clicked")
         ).pack(side="left", padx=6)
         self.profile_icon = profile_icon
@@ -56,7 +55,7 @@ class Header(Frame):
             right_frame,
             text=datetime.now().strftime("%H:%M:%S"),
             font=("Helvetica", 12),
-            bootstyle="inverse-secondary"
+            style="inverse-secondary"
         )
         self.clock_label.pack(side="left", padx=10)
 

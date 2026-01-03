@@ -120,6 +120,14 @@ class LoginView(Frame):
             logger.info(f"{method_prefix} switched to home view for user '{user_dto.username}'")
         except Exception as e:
             logger.error(f"{method_prefix} error: {e}")
+        try:
+            # (کد اصلی سوئیچ به صفحه بعد)
+            self.main_view.switch_frame("home")
+        except Exception as e:
+            import traceback
+            print("---- DEBUG LOGIN ERROR ----")
+            traceback.print_exc()
+            print("---- END DEBUG ----")
 
     # ---------- Keyboard ----------
     def _setup_keyboard_bindings(self):

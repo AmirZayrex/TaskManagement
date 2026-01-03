@@ -3,6 +3,8 @@ from BusinessLogicLayer.services.user_service import UserService
 from PresentationLayer.views.task_management_view import TaskManagementView
 from PresentationLayer.views.login_view import LoginView
 from PresentationLayer.views.home_view import HomeView
+from PresentationLayer.views.dashboard.dashboard_view import DashboardView
+from CommonLayer.enums.user_role import UserRole
 
 
 class MainView:
@@ -11,56 +13,61 @@ class MainView:
         self.task_service = task_service
         self.user_service = user_service
         self.frames = {}
-        self.current_user = None  # کاربر فعلی
+        self.current_user = None
 
         # ساخت LoginView
         login_frame = LoginView(master, self, self.user_service)
         self.add_frame("login", login_frame)
 
-        # نمایش فقط login
+        # فقط login نمایش داده شود
         self.switch_frame("login")
 
     def add_frame(self, name, frame):
         self.frames[name] = frame
         frame.grid(row=0, column=0, sticky="nsew")
-        frame.grid_remove()  # hide initially
+        frame.grid_remove()
 
     def logout(self):
-        """خروج کاربر فعلی و برگشت به LoginView"""
+        """خروج کاربر و برگشت به لاگین"""
         self.current_user = None
         self.switch_frame("login")
 
     def switch_frame(self, name, user=None):
-        """
-        سوئیچ بین فریم‌ها و پاس دادن کاربر واقعی
-        :param name: نام فریم (login, home, task_management)
-        :param user: کاربر فعلی که لاگین کرده
-        """
-        # مخفی کردن همه فریم‌ها
+        """تعویض بین صفحه‌ها"""
+        # مخفی‌کردن همه فریم‌ها
         for f in self.frames.values():
             if f:
                 f.grid_remove()
 
-        # Update current_user فقط وقتی لازم است
+        # بروزرسانی کاربر فعلی
         if user is not None:
             self.current_user = user
 
-        # HomeView
+        # ✅ داشبورد یا home بر اساس نقش کاربر
         if name == "home":
-            # Destroy قدیمی اگر وجود دارد
             if "home" in self.frames and self.frames["home"] is not None:
                 self.frames["home"].destroy()
                 self.frames["home"] = None
 
-            home_frame = HomeView(
-                self.master,
-                main_view=self,
-                user_service=self.user_service,
-                current_user=self.current_user
-            )
+            # اگر مدیر باشد → DashboardView
+            if self.current_user and self.current_user.role == UserRole.MANAGER:
+                home_frame = DashboardView(
+                    self.master,
+                    main_view=self,
+                    current_user=self.current_user,
+                    user_service=self.user_service,
+                    task_service=self.task_service
+                )
+            else:  # کاربر معمولی → HomeView
+                home_frame = HomeView(
+                    self.master,
+                    main_view=self,
+                    user_service=self.user_service,
+                    current_user=self.current_user
+                )
+
             self.add_frame("home", home_frame)
 
-        # TaskManagementView
         elif name == "task_management":
             if "task_management" in self.frames and self.frames["task_management"] is not None:
                 self.frames["task_management"].destroy()
@@ -75,17 +82,16 @@ class MainView:
             )
             self.add_frame("task_management", task_frame)
 
-        # LoginView
         elif name == "login":
             self.current_user = None
             if "login" not in self.frames or self.frames["login"] is None:
                 login_frame = LoginView(self.master, self, self.user_service)
                 self.add_frame("login", login_frame)
 
-        # نمایش Frame
+        # نمایش فریم انتخاب شده
         frame = self.frames.get(name)
         if not frame:
-            raise ValueError(f"Frame {name} could not be found or created.")
+            raise ValueError(f"Frame {name} not found or failed to create.")
 
         frame.grid()
         frame.tkraise()

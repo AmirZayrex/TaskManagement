@@ -10,6 +10,7 @@ from CommonLayer.decorators.enforce_types import enforce_types
 from CommonLayer.mappers.task_mapper import TaskMapper
 from DataAccessLayer.models.task import Task
 
+
 logger = logging.getLogger(__name__)
 
 
@@ -37,6 +38,7 @@ class TaskService:
                 f"[TaskService] Task added successfully, task_id={created_task.id}, by_user={current_user.username}"
             )
             return Response(success=True, message="Task added successfully.", data=task_dto)
+
         except Exception as e:
             logger.error(f"[TaskService] add_task error: {e}")
             return Response(success=False, message="An error occurred while adding the task.")
